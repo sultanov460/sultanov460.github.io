@@ -1,7 +1,8 @@
 # Rafiq Sultanov
 
-> Frontend Engineer, AI Video Producer and e-commerce project lead based in Baku, Azerbaijan.
+> Founder, Frontend Engineer, AI Video Producer and e-commerce project lead based in Baku, Azerbaijan.
 
+- Founder of an independent software project in private development (name undisclosed until launch)
 - Work: Frontend Engineer at Codebase Academy since November 2025
 - Education: Information Technology, Azerbaijan University of Architecture and Construction (2024-2028)
 - Stack: React, Next.js, TypeScript, JavaScript, Redux, Tailwind CSS, SASS, Firebase, Git, Figma
