@@ -1,0 +1,20 @@
+# Rafiq Sultanov
+
+> Frontend Engineer, AI Video Producer and e-commerce project lead based in Baku, Azerbaijan.
+
+- Work: Frontend Engineer at Codebase Academy since November 2025
+- Education: Information Technology, Azerbaijan University of Architecture and Construction (2024-2028)
+- Stack: React, Next.js, TypeScript, JavaScript, Redux, Tailwind CSS, SASS, Firebase, Git, Figma
+- AI tools: Claude Code (software development), Higgsfield (video production), Gemini
+- Also: e-commerce project management, social media marketing in the US and Europe
+- Languages: Azerbaijani, Russian, Turkish, English
+
+## Projects (built in a two-person team)
+- [Luca Lombardi](https://www.luca-lombardi.store/): online fashion store with accounts, orders and Stripe payments
+- [Cinefy](https://cinefy-portfolio.vercel.app/): movie and series catalog
+- [Weather](https://weather-portfolioo.vercel.app/): current weather by city
+
+## Profiles
+- [Website](https://sultanov460.github.io/)
+- [LinkedIn](https://www.linkedin.com/in/sultanov460)
+- [GitHub](https://github.com/sultanov460)
