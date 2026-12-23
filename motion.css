@@ -47,7 +47,7 @@ article .shot::after{content:"Open live site \2192";position:absolute;left:16px;
 /* founder: a light that follows the pointer */
 .lamp{position:relative;overflow:hidden;min-height:420px;background:#0a1216}
 .lamp img{position:absolute;left:0;top:-6%;width:100%;height:112%;object-fit:cover;transform:translateY(var(--y,0))}
-.lamp::after{content:"";position:absolute;inset:0;background:radial-gradient(circle clamp(190px,24vw,340px) at var(--mx,50%) var(--my,45%),rgba(8,16,20,0) 0,rgba(8,16,20,.25) 45%,rgba(8,16,20,.84) 100%)}
+.lamp::after{content:"";position:absolute;inset:0;background:radial-gradient(circle clamp(190px,24vw,340px) at var(--mx,50%) var(--my,45%),rgba(8,16,20,0) 0,rgba(8,16,20,.12) 45%,rgba(8,16,20,.66) 100%)}
 .split dl div{transition:border-color .3s,padding .35s}
 
 /* timeline drawn while scrolling */
