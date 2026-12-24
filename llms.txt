@@ -11,9 +11,8 @@
 - Languages: Azerbaijani, Russian, Turkish, English
 
 ## Projects (built in a two-person team)
-- [Luca Lombardi](https://www.luca-lombardi.store/): online fashion store with accounts, orders and Stripe payments
-- [Cinefy](https://cinefy-portfolio.vercel.app/): movie and series catalog
-- [Weather](https://weather-portfolioo.vercel.app/): current weather by city
+- [Luca Lombardi](https://www.luca-lombardi.store/): online fashion store with accounts, orders, a wishlist and Stripe payments
+- [Cinefy](https://cinefy-portfolio.vercel.app/): movie and series catalog with instant search and a watchlist
 
 ## Profiles
 - [Website](https://sultanov460.github.io/)
