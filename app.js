@@ -24,14 +24,40 @@
   });
 
   // tools: a slider on small screens, with every item one tap away
-  $$('.rail').forEach(rail => {
+  $$('.rail:not(.one)').forEach(rail => {
     const g = $$('.g', rail), ctl = rail.nextElementSibling, n = $('span', ctl), [back, next] = $$('button', ctl); let k = 0;
     const step = () => (g[1] ? g[1].offsetLeft - g[0].offsetLeft : rail.clientWidth), last = () => rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4;
     const tell = () => { k = last() && rail.scrollLeft > 4 ? g.length - 1 : Math.round(rail.scrollLeft / step()); n.textContent = `${k + 1} / ${g.length}`; back.disabled = rail.scrollLeft < 4; next.disabled = last(); };
     rail.addEventListener('scroll', tell, { passive: true }); addEventListener('resize', tell); tell();
     back.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: calm ? 'auto' : 'smooth' })); next.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: calm ? 'auto' : 'smooth' }));
   });
-  $$('.all').forEach(b => { const more = b.textContent; b.addEventListener('click', () => { const on = b.closest('.g').classList.toggle('open'); b.setAttribute('aria-expanded', on); b.textContent = on ? b.dataset.less : more; }); });
+  // each card: logos on a drum in front, the complete list on the back
+  const small = matchMedia('(max-width:1000px)');
+  $$('.kit .g').forEach(g => {
+    const ul = $('ul', g), face = $('div', g), b = $('.all', g), more = b.textContent, src = [...ul.children], n = src.length;
+    const flip = on => { g.classList.toggle('open', on); b.setAttribute('aria-expanded', on); b.textContent = on ? b.dataset.less : more; ul.inert = small.matches && !on; face.inert = small.matches && on; };
+    flip(false); b.addEventListener('click', () => { flip(!g.classList.contains('open')); wake(); }); small.addEventListener('change', () => { flip(false); size(); });
+    const drum = document.createElement('div'); drum.className = 'drum'; drum.setAttribute('aria-hidden', 'true');
+    const reps = Math.ceil(7 / n), all = Array.from({ length: n * reps }, (_, i) => src[i % n]), N = all.length;
+    drum.innerHTML = all.map(li => `<i>${li.firstElementChild.outerHTML}</i>`).join('') + '<b></b><small></small>'; face.append(drum);
+    const tiles = $$('i', drum), label = $('b', drum), num = $('small', drum); let pos = 0, to = 0, w = 0, run = false, shown = -1, seen = false, held = null, rest = 0;
+    const size = () => { w = drum.clientWidth; draw(); };
+    const draw = () => {
+      if (!w) return;
+      tiles.forEach((t, i) => { let d = ((i - pos) % N + N) % N; if (d > N / 2) d -= N; const a = d * .66, far = Math.abs(d);
+        t.style.visibility = far > 2.35 ? 'hidden' : 'visible'; if (far > 2.35) return;
+        t.style.transform = `translate3d(${(Math.sin(a) * w * .53).toFixed(1)}px,0,${((Math.cos(a) - 1) * w * .5).toFixed(1)}px) rotateY(${(a * 50).toFixed(1)}deg) scale(${(1 + .26 * Math.max(0, 1 - far)).toFixed(3)})`; t.style.opacity = clamp(1.28 - far * .44).toFixed(2); t.style.zIndex = 9 - Math.round(far * 2); });
+      const k = ((Math.round(pos) % N + N) % N) % n; if (k !== shown) { shown = k; label.textContent = src[k].textContent; num.textContent = `${k + 1} / ${n}`; tiles.forEach((t, i) => t.classList.toggle('on', i === (Math.round(pos) % N + N) % N)); }
+    };
+    const tick = () => { if (!run) return; pos += (to - pos) * (held ? .5 : .11); if (!held && Math.abs(to - pos) < .002) { pos = to; run = false; } draw(); if (run) requestAnimationFrame(tick); };
+    const wake = () => { if (!run) { run = true; requestAnimationFrame(tick); } };
+    drum.addEventListener('pointerdown', e => { held = { x: e.clientX, from: to, last: e.clientX, t: e.timeStamp, v: 0, tile: tiles.indexOf(e.target.closest('i')), far: 0 }; drum.setPointerCapture(e.pointerId); });
+    drum.addEventListener('pointermove', e => { if (!held) return; const dx = e.clientX - held.x, dt = Math.max(1, e.timeStamp - held.t); held.v = held.v * .6 + (e.clientX - held.last) / dt * .4; held.last = e.clientX; held.t = e.timeStamp; held.far = Math.max(held.far, Math.abs(dx)); to = held.from - dx / (w * .27); wake(); });
+    const drop = () => { if (!held) return; const h = held; held = null; rest = performance.now() + 5000; if (h.far < 7 && h.tile >= 0) { let d = ((h.tile - to) % N + N) % N; if (d > N / 2) d -= N; to = Math.round(to + d); } else to = Math.round(to - clamp(h.v * 2.6, -4, 4)); wake(); };
+    drum.addEventListener('pointerup', drop); drum.addEventListener('pointercancel', drop);
+    new ResizeObserver(size).observe(drum); new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .6 }).observe(drum);
+    if (!calm) setInterval(() => { if (seen && !held && w && !document.hidden && !g.classList.contains('open') && performance.now() > rest) { to = Math.round(to) + 1; wake(); } }, 2100);
+  });
 
   // light under the pointer
   if (matchMedia('(hover:hover)').matches) $$('.kit ul').forEach(ul => {
