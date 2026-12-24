@@ -169,7 +169,7 @@
   }
   const ws = words ? $$('span', words) : [], ol = reach && $('ol', reach), lis = ol ? $$('li', ol) : [], stagePics = stage && $('.pics', stage), stateImg = state && $('img', state), lampImg = lamp && $('.zoom', lamp);
   // positions are measured once and kept, so scrolling never asks the page to lay itself out
-  const drapes = $$('.drape'), comet = $('.comet'), track = $('.track i'), panes = $$('.pic img'), steps = $$('.time li'), foot = $('footer'), call = $('.call img'), tail = foot ? $$('footer>h2,footer>p,footer>.go') : [], here = $('.me small');
+  const drapes = $$('.drape'), comet = $('.comet'), track = $('.track i'), panes = $$('.pic img'), steps = $$('.time li'), foot = $('footer'), call = $('.call'), tail = foot ? $$('footer>h2,footer>p,footer>.go') : [], here = $('.me small');
   let m = {}, H = innerHeight, W = innerWidth;
   const at = el => { if (!el) return null; const r = el.getBoundingClientRect(); return { t: r.top + scrollY, h: r.height }; };
   const measure = () => {
