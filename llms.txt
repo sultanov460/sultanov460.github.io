@@ -1,20 +1,27 @@
 # Rafiq Sultanov
 
-> Founder, Frontend Engineer, AI Video Producer and e-commerce project lead based in Baku, Azerbaijan.
+> Rafiq Sultanov (Рафик Султанов) is a founder, Frontend Engineer, AI video producer and e-commerce project lead based in Baku, Azerbaijan.
 
-- Founder of an independent software project in private development (name undisclosed until launch)
+- Founder of an independent software product in private development (name undisclosed until launch)
 - Work: Frontend Engineer at Codebase Academy since November 2025
-- Education: Information Technology, Azerbaijan University of Architecture and Construction (2024-2028)
-- Stack: React, Next.js, TypeScript, JavaScript, Redux, Tailwind CSS, SASS, Firebase, Git, Figma
-- AI tools: Claude Code (software development), Higgsfield (video production), Gemini
-- Also: e-commerce project management, social media marketing in the US and Europe
+- Education: Information Technology, Azerbaijan University of Architecture and Construction (2024 to 2028)
+- Development: React, Next.js, TypeScript, JavaScript, Redux, Tailwind CSS, Sass, Firebase, Stripe, Git, Figma
+- AI development: Claude Code agent workflow, reusable skills, MCP integrations
+- AI video: Higgsfield, UGC scripts, AI UGC characters, storyboards, product ads, editing, localization
+- E-commerce: positioning, storefronts, advertising video and social media for consumer brands in the US and Europe
 - Languages: Azerbaijani, Russian, Turkish, English
+
+## Pages
+- [English](https://rafiqsultanov.online/)
+- [Russian](https://rafiqsultanov.online/ru/)
+- [Azerbaijani](https://rafiqsultanov.online/az/)
+- [AI video and UGC production](https://rafiqsultanov.online/ai-video/)
+- [Frontend development](https://rafiqsultanov.online/frontend/)
 
 ## Projects (built in a two-person team)
 - [Luca Lombardi](https://www.luca-lombardi.store/): online fashion store with accounts, orders, a wishlist and Stripe payments
-- [Cinefy](https://cinefy-portfolio.vercel.app/): movie and series catalog with instant search and a watchlist
+- [Cinefy](https://cinefy-portfolio.vercel.app/): film and series catalog with instant search and a watchlist
 
 ## Profiles
-- [Website](https://rafiqsultanov.online/)
 - [LinkedIn](https://www.linkedin.com/in/sultanov460)
 - [GitHub](https://github.com/sultanov460)
