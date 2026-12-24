@@ -13,7 +13,7 @@
 
   // one desk, three objects
   const stage = $('.stage'), pics = stage ? $$('.pics img', stage) : [], tabs = stage ? $$('.tabs > div', stage) : []; let cur = -1;
-  const show = k => { if (k === cur) return; cur = k; pics.forEach((p, i) => p.classList.toggle('on', i === k)); tabs.forEach((t, i) => { t.classList.toggle('on', i === k); $('button', t).setAttribute('aria-expanded', i === k); }); };
+  const show = k => { if (k === cur) return; const old = cur; cur = k; pics.forEach((p, i) => { p.classList.toggle('was', i === old); p.classList.toggle('on', i === k); }); tabs.forEach((t, i) => { t.classList.toggle('on', i === k); $('button', t).setAttribute('aria-expanded', i === k); }); };
   if (stage) { show(0); tabs.forEach((t, i) => $('button', t).addEventListener('click', () => { if (calm) return show(i); const run = stage.offsetHeight - innerHeight; scrollTo({ top: stage.getBoundingClientRect().top + scrollY + run * [.1, .5, .9][i], behavior: 'smooth' }); })); }
 
   // sample brief
@@ -21,6 +21,23 @@
     const t = $$('[role=tab]', list), im = $$('.look img', list.parentElement);
     const pick = i => { t.forEach((b, k) => { const on = k === i; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; }); im.forEach((m, k) => m.classList.toggle('on', k === i)); };
     t.forEach((b, i) => { b.addEventListener('click', () => pick(i)); b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + t.length) % t.length; pick(n); t[n].focus(); } }); });
+  });
+
+  // tools: a slider on small screens, with every item one tap away
+  $$('.rail').forEach(rail => {
+    const g = $$('.g', rail), ctl = rail.nextElementSibling, n = $('span', ctl), [back, next] = $$('button', ctl); let k = 0;
+    const step = () => (g[1] ? g[1].offsetLeft - g[0].offsetLeft : rail.clientWidth), last = () => rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4;
+    const tell = () => { k = last() && rail.scrollLeft > 4 ? g.length - 1 : Math.round(rail.scrollLeft / step()); n.textContent = `${k + 1} / ${g.length}`; back.disabled = rail.scrollLeft < 4; next.disabled = last(); };
+    rail.addEventListener('scroll', tell, { passive: true }); addEventListener('resize', tell); tell();
+    back.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: calm ? 'auto' : 'smooth' })); next.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: calm ? 'auto' : 'smooth' }));
+  });
+  $$('.all').forEach(b => { const more = b.textContent; b.addEventListener('click', () => { const on = b.closest('.g').classList.toggle('open'); b.setAttribute('aria-expanded', on); b.textContent = on ? b.dataset.less : more; }); });
+
+  // light under the pointer
+  if (matchMedia('(hover:hover)').matches) $$('.kit ul').forEach(ul => {
+    const s = document.createElement('li'); s.className = 'spot'; s.setAttribute('aria-hidden', 'true'); s.setAttribute('role', 'presentation'); ul.prepend(s);
+    ul.addEventListener('pointermove', e => { const r = ul.getBoundingClientRect(); s.style.transform = `translate3d(${e.clientX - r.left}px,${e.clientY - r.top}px,0)`; s.style.opacity = 1; }, { passive: true });
+    ul.addEventListener('pointerleave', () => { s.style.opacity = 0; });
   });
 
   // ---------- graphics on the video card ----------
@@ -87,14 +104,15 @@
         float a=smoothstep(-.75,.75,(f-th)/max(length(vec2(fx,fy))/1.6,.004));
         vec4 l=texture(S,u-vec2(h.x,0.)),r=texture(S,u+vec2(h.x,0.)),t=texture(S,u-vec2(0.,h.y)),b=texture(S,u+vec2(0.,h.y));
         vec2 g=vec2(r.g-l.g,b.g-t.g)*1.5+vec2(r.b-l.b,b.b-t.b)*1.1; vec3 n=normalize(vec3(-g*2.1,.62));
-        float s=n.y*2.6+n.x*1.1+w.x*1.6+uv.x*1.3+T*.11;
-        float band=.5+.5*sin(s*3.1), fine=.5+.5*sin(s*7.3+1.4);
-        vec3 deep=vec3(.24,.12,.62), vio=vec3(.66,.48,1.), ice=vec3(.96,.95,1.), red=vec3(.93,.2,.4), blu=vec3(.32,.42,1.);
-        vec3 tint=mix(mix(blu,vio,smoothstep(.0,.55,uv.x+w.y*.4)),red,smoothstep(.55,1.15,uv.x+uv.y*.35+w.x*.7-.12)*.75);
-        vec3 col=mix(tint,ice,smoothstep(.18,.72,band)); col=mix(col,deep,smoothstep(.72,1.,fine)*.42*(1.-n.z*.35));
-        float rim=1.-smoothstep(0.,.3,f-th); col=mix(col,tint*1.15,rim*.5);
-        vec3 L=normalize(vec3(-.45,-.7,.6)); col+=ice*pow(max(dot(n,L),0.),26.)*.9+red*pow(max(dot(n,normalize(vec3(.8,.5,.35))),0.),12.)*.45;
-        float glow=texture(S,uv).b*.34*(1.-a); vec3 out3=col*a+mix(vio,red,uv.x*.5)*glow*.55; o=vec4(min(out3,1.),max(a,glow*.35)); }`);
+        float in1=f-th, rim=1.-smoothstep(0.,.27,in1), hair=1.-smoothstep(0.,.13,in1), wide=1.-smoothstep(.05,.5,in1);
+        vec3 ink=vec3(.045,.022,.1), plum=vec3(.25,.14,.47), vio=vec3(.55,.4,.92), ice=vec3(.84,.79,.98), red=vec3(.62,.12,.27);
+        float key=max(dot(n.xy,normalize(vec2(-.55,-.83))),0.), back=max(dot(n.xy,normalize(vec2(.6,.8))),0.);
+        float sweep=pow(.5+.5*sin(uv.x*4.2+uv.y*2.6-T*.5+w.x*2.4+n.x*1.2),14.);
+        vec3 col=mix(ink,plum,clamp(.62+.4*wide+.3*n.y,0.,1.4))+vio*sweep*.26+vio*near*.24;
+        col+=vio*rim*(.4+.6*key)+ice*hair*(.42+.75*key)+red*rim*back*.8+ice*pow(key,4.)*rim*.4;
+        col*=1.+.55*smoothstep(110.,48.,D);
+        float body=.5+.16*wide+.4*rim+sweep*.1, glow=texture(S,uv).b*.1*(1.-a);
+        float al=a*clamp(body,0.,.96); o=vec4(min(col,1.)*al+mix(vio,red,uv.x*.6)*glow*.5,max(al,glow*.3)); }`);
     if (!p.ok) return null;
     h1.append(c); const f = { c, x: -999, y: -999, a: 0, near: false, born: 0 };
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -117,8 +135,7 @@
       spans.forEach(s => {
         const m = document.createElement('b'); m.style.cssText = 'display:inline-block;width:0;height:0'; s.append(m); const y = m.getBoundingClientRect().bottom - box.top + pad; m.remove();
         const [first, rest] = [s.dataset.a, s.dataset.b]; let x = pad;
-        g.font = `900 ${F * 1.62}px "Noto Serif Display",Georgia,serif`; g.fillText(first, x, y + F * .02); x += g.measureText(first).width - F * .1;
-        g.font = `400 ${F}px Unbounded,Onest,sans-serif`; [...rest].forEach(ch => { g.fillText(ch, x, y); x += g.measureText(ch).width - F * .078; });
+        g.font = window.__f ? window.__f.replace('SZ', F) : `400 ${F}px Unbounded,Onest,sans-serif`; [...(first + rest)].forEach(ch => { g.fillText(ch, x, y); x += g.measureText(ch).width - F * .062; });
       });
       const w = t.width, h = t.height, D = g.getImageData(0, 0, w, h).data, a = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = D[i * 4 + 3];
       const r = blur(a.slice(), w, h, F * q * .006), m = blur(a.slice(), w, h, F * q * .026), z = blur(a.slice(), w, h, F * q * .085), U = new Float32Array(w * h * 4);
@@ -128,7 +145,7 @@
     };
     f.draw = (t, exit) => { if (!f.born) return; f.a += ((f.near ? 1 : 0) - f.a) * .07; const s = clamp((t - f.born) / 2200), intro = calm ? 0 : Math.pow(1 - s, 3); gl.uniform1f(p.u('T'), t / 1000 % 3000); gl.uniform2f(p.u('M'), f.x, f.y); gl.uniform1f(p.u('A'), f.a); gl.uniform1f(p.u('G'), intro * .9); gl.uniform1f(p.u('X'), exit); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     const hero = h1.closest('.hero'); hero.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); f.x = e.clientX - r.left; f.y = e.clientY - r.top; f.near = true; }, { passive: true }); hero.addEventListener('pointerleave', () => { f.near = false; });
-    document.fonts.load('900 60px "Noto Serif Display"', 'RSРС').then(() => document.fonts.load('400 60px Unbounded', 'afiqultanovафигултанов')).then(() => document.fonts.ready).then(() => { f.cast(); new ResizeObserver(() => f.cast()).observe(h1); });
+    document.fonts.load('400 60px Unbounded', 'RafiqSultanovРафигСултанов').then(() => document.fonts.ready).then(() => { f.cast(); new ResizeObserver(() => f.cast()).observe(h1); });
     live.observe(c); return f;
   };
   const name = $('.home h1') && metal($('.home h1')), flows = $$('.home .hero, footer').map(silk).filter(Boolean);
@@ -140,8 +157,11 @@
     body.classList.add('mo');
     if (words) words.innerHTML = words.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
     $$('main h2').forEach(h => { let n = 0; h.innerHTML = h.textContent.split(' ').map(w => `<span class="wd"><span style="--n:${n++}">${w}</span></span>`).join(' '); });
+    if (state) state.querySelector('img').insertAdjacentHTML('afterend', '<i class="drape"></i><i class="drape r"></i>');
+    if (time) time.insertAdjacentHTML('beforeend', '<i class="comet"></i>');
+    if (reach) $('.pin', reach).insertAdjacentHTML('beforeend', '<div class="track"><i></i></div>');
     const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('hid'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -7% 0px' });
-    $$('main h2,.rows details,.time li,.kit li,.kit .g>div,.side dl div,.side .pic,.tongue div').forEach(el => {
+    $$('main h2,.rows details,.time li,.kit li,.kit .g>div,.side dl div,.pic,.tongue div').forEach(el => {
       if (el.getBoundingClientRect().top < innerHeight) return;
       const i = [...el.parentElement.children].indexOf(el);
       el.style.setProperty('--d', (el.matches('.kit li') ? (slim() ? i % 2 : i % 5) * .06 : 0) + 's'); el.classList.add('hid'); seen.observe(el);
@@ -149,10 +169,11 @@
   }
   const ws = words ? $$('span', words) : [], ol = reach && $('ol', reach), lis = ol ? $$('li', ol) : [], stagePics = stage && $('.pics', stage), stateImg = state && $('img', state), lampImg = lamp && $('.zoom', lamp);
   // positions are measured once and kept, so scrolling never asks the page to lay itself out
+  const drapes = $$('.drape'), comet = $('.comet'), track = $('.track i'), panes = $$('.pic img'), steps = $$('.time li'), foot = $('footer'), call = $('.call img'), tail = foot ? $$('footer>h2,footer>p,footer>.go') : [], here = $('.me small');
   let m = {}, H = innerHeight, W = innerWidth;
   const at = el => { if (!el) return null; const r = el.getBoundingClientRect(); return { t: r.top + scrollY, h: r.height }; };
   const measure = () => {
-    H = innerHeight; W = innerWidth; m = { state: at(state), words: at(words), stage: at(stage), reach: at(reach), founder: at(founder), sheet: at(sheet && sheet.parentElement), deck: at(deck), time: at(time), marks: marks.map(at), max: root.scrollHeight - H };
+    H = innerHeight; W = innerWidth; m = { state: at(state), words: at(words), stage: at(stage), reach: at(reach), founder: at(founder), sheet: at(sheet && sheet.parentElement), deck: at(deck), time: at(time), marks: marks.map(at), foot: at(foot), panes: panes.map(p => at(p.parentElement)), steps: steps.map(at), max: root.scrollHeight - H };
     if (ol) { m.run = Math.max(0, ol.scrollWidth - W); m.li = lis.map(l => l.offsetLeft + l.offsetWidth / 2); }
     if (deck) { let y = m.deck.t; m.cards = cards.map(c => { const o = { t: y, h: c.offsetHeight }; y += c.offsetHeight + 28; return o; }); }
   };
@@ -163,21 +184,26 @@
   let act = -2, exit = 0;
   const scene = y => {
     if (hero && y < H * 1.3) { const p = clamp(y / H); exit = clamp((p - .12) * 1.25); move(h1, `translate3d(0,${(-p * H * .08).toFixed(1)}px,0)`); move(row, `translate3d(0,${(p * 70).toFixed(1)}px,0)`); fade(row, clamp(1 - p * 1.8)); }
-    if (inView(m.state, y)) { const p = clamp((y + H * .84 - m.words.t) / (m.words.h + H * .28)) * (ws.length + 4); ws.forEach((s, i) => fade(s, .13 + .87 * clamp((p - i) / 4))); move(stateImg, `translate3d(0,${(((m.state.t + m.state.h / 2 - y) / H - .5) * -9).toFixed(2)}%,0)`); }
+    if (inView(m.state, y)) { const p = clamp((y + H * .84 - m.words.t) / (m.words.h + H * .28)) * (ws.length + 4); ws.forEach((s, i) => fade(s, .13 + .87 * clamp((p - i) / 4))); { const q = clamp((y + H * .92 - m.state.t) / (H * .78)), z = 1 - q * q * (3 - 2 * q); drapes.forEach(d => move(d, `scaleX(${z.toFixed(4)})`)); } move(stateImg, `translate3d(0,${(((m.state.t + m.state.h / 2 - y) / H - .5) * -9).toFixed(2)}%,0)`); }
     if (inView(m.stage, y)) { const p = clamp((y - m.stage.t) / (m.stage.h - H)); show(Math.min(2, Math.floor(p * 3))); move(stagePics, `scale(${(1.09 - p * .09).toFixed(4)})`); }
-    if (inView(m.reach, y)) { const x = -clamp((y - m.reach.t) / (m.reach.h - H)) * m.run; move(ol, `translate3d(${x.toFixed(1)}px,0,0)`); lis.forEach((l, i) => { const c = (m.li[i] + x) / W - .5; move(l, `perspective(1000px) rotateY(${clamp(-c * 22, -24, 24).toFixed(1)}deg)`); fade(l, clamp(1.3 - Math.abs(c) * 1.05, .3)); }); }
+    if (inView(m.reach, y)) { const x = -clamp((y - m.reach.t) / (m.reach.h - H)) * m.run; move(ol, `translate3d(${x.toFixed(1)}px,0,0)`); move(track, `scaleX(${clamp((y - m.reach.t) / (m.reach.h - H)).toFixed(4)})`); lis.forEach((l, i) => { const c = (m.li[i] + x) / W - .5; move(l, `perspective(1000px) rotateY(${clamp(-c * 22, -24, 24).toFixed(1)}deg)`); fade(l, clamp(1.3 - Math.abs(c) * 1.05, .3)); }); }
     if (inView(m.founder, y)) { const p = clamp((y + H - m.founder.t) / (H * .85)); move(lamp, `scale(${(.84 + p * .16).toFixed(4)})`); move(lampImg, `scale(${(1.22 - p * .2).toFixed(4)})`); lamp.classList.toggle('full', p > .995); }
     if (inView(m.sheet, y, 200) && sheet) { const p = clamp((y + H - m.sheet.t - 160) / (H * .62)); move(sheet, p >= 1 ? 'none' : `perspective(1300px) rotateX(${((1 - p) * 20).toFixed(1)}deg) scale(${(.92 + p * .08).toFixed(3)})`); }
     if (inView(m.deck, y)) { shots.forEach((s, i) => { const b = m.cards[i]; move(s.firstElementChild, `translate3d(0,${(((b.t + b.h / 2 - y) / H - .5) * -5).toFixed(2)}%,0) scale(1.1)`); }); if (W > 1000 && H >= 680) cards.forEach((c, i) => { const n = m.cards[i + 1]; if (n) move(c, `scale(${(1 - clamp(1 - (n.t - y - 108) / m.cards[i].h) * .06).toFixed(4)})`); }); }
-    if (inView(m.time, y)) move(timeLine, `scaleY(${clamp((y + H * .66 - m.time.t) / m.time.h).toFixed(4)})`);
+    if (inView(m.time, y)) { const p = clamp((y + H * .66 - m.time.t) / m.time.h); move(timeLine, `scaleY(${p.toFixed(4)})`); move(comet, `translate3d(0,${(p * m.time.h).toFixed(1)}px,0)`); steps.forEach((s, i) => s.classList.toggle('lit', m.steps[i].t + 40 < m.time.t + p * m.time.h)); }
+    panes.forEach((p, i) => { const b = m.panes[i]; if (b.h && inView(b, y)) move(p, `translate3d(0,${(((b.t + b.h / 2 - y) / H - .5) * -11).toFixed(2)}%,0) scale(1.24)`); });
+    if (inView(m.foot, y)) { const p = clamp((y + H - m.foot.t) / Math.min(H, m.foot.h)), e = 1 - p; move(call, `translate3d(0,${(e * -14).toFixed(2)}%,0) scale(${(1 + e * .3).toFixed(4)})`); tail.forEach((el, i) => { move(el, `translate3d(0,${(e * (90 + i * 46)).toFixed(1)}px,0)`); fade(el, clamp(p * 1.7 - .3 - i * .08)); }); }
   };
   const chrome = y => {
     move(line, `scaleX(${m.max > 0 ? clamp(y / m.max).toFixed(4) : 0})`); nav.classList.toggle('solid', y > 40);
     let c = -1; m.marks.forEach((b, i) => { if (b && b.t < y + H * .4) c = i; }); if (y >= m.max - 4) c = links.length - 1;
-    if (c !== act) { act = c; links.forEach((a, i) => a.classList.toggle('on', i === c)); }
+    if (c !== act) { act = c; links.forEach((a, i) => a.classList.toggle('on', i === c)); if (here && c >= 0) here.textContent = links[c].textContent; $('.me').classList.toggle('sec', c >= 0); }
   };
   if (calm) { addEventListener('scroll', () => chrome(scrollY), { passive: true }); chrome(scrollY); return; }
   [lamp].forEach(b => b && live.observe(b));
+  // the visitor carries the lamp
+  const hold = { on: false, x: 0, y: 0 };
+  if (founder && glow) { const aim = e => { const r = lamp.getBoundingClientRect(); hold.x = e.clientX - r.left - r.width / 2; hold.y = e.clientY - r.top - r.height / 2; hold.on = true; }; founder.addEventListener('pointermove', aim, { passive: true }); founder.addEventListener('pointerdown', aim, { passive: true }); founder.addEventListener('pointerleave', () => { hold.on = false; }); founder.addEventListener('pointercancel', () => { hold.on = false; }); }
   let soft = scrollY, before = performance.now(), vel = 0, lx = 0, ly = 0;
   scene(soft); chrome(scrollY);
   const frame = t => {
@@ -186,7 +212,7 @@
     if (Math.abs(gap) > .2) { soft = Math.abs(gap) > H * 1.5 ? y : soft + gap * step; scene(soft); chrome(y); } else if (gap) { soft = y; scene(soft); chrome(y); }
     flows.forEach(f => { if (f.c.live) f.draw(t, vel * .12); });
     if (name && name.c.live) name.draw(t, exit);
-    if (lamp && lamp.live && glow) { const gx = Math.sin(t / 2600) * 12 + 8, gy = Math.cos(t / 3300) * 9; lx += (gx - lx) * .06; ly += (gy - ly) * .06; move(glow, `translate3d(${lx.toFixed(2)}%,${ly.toFixed(2)}%,0)`); }
+    if (lamp && lamp.live && glow) { const gx = hold.on ? hold.x : Math.sin(t / 2600) * W * .1 + W * .08, gy = hold.on ? hold.y : Math.cos(t / 3300) * H * .07, e = hold.on ? .14 : .045; lx += (gx - lx) * e; ly += (gy - ly) * e; move(glow, `translate3d(${lx.toFixed(1)}px,${ly.toFixed(1)}px,0)`); }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
