@@ -1,14 +1,15 @@
 # Rafiq Sultanov
 
-> Rafiq Sultanov (Рафик Султанов) is a founder, Frontend Engineer, AI video producer and e-commerce project lead based in Baku, Azerbaijan.
+> Rafiq Sultanov (Рафиг Султанов) is a founder, Frontend Engineer and AI video producer based in Baku, Azerbaijan.
 
 - Founder of an independent software product in private development (name undisclosed until launch)
 - Work: Frontend Engineer at Codebase Academy since November 2025
 - Education: Information Technology, Azerbaijan University of Architecture and Construction (2024 to 2028)
-- Development: React, Next.js, TypeScript, JavaScript, Redux, Tailwind CSS, Sass, Firebase, Stripe, Git, Figma
+- Web development: React, Next.js, TypeScript, JavaScript, Redux, Tailwind CSS, Sass, Supabase, Firebase, Stripe, Python, Git, Figma
+- Mobile development: React Native, Expo, Xcode
 - AI development: Claude Code agent workflow, reusable skills, MCP integrations
 - AI video: Higgsfield, UGC scripts, AI UGC characters, storyboards, product ads, editing, localization
-- E-commerce: positioning, storefronts, advertising video and social media for consumer brands in the US and Europe
+- International promotion: social media management and content for consumer brands in the United States and Europe
 - Languages: Azerbaijani, Russian, Turkish, English
 
 ## Pages
