@@ -15,6 +15,6 @@
 - [Cinefy](https://cinefy-portfolio.vercel.app/): movie and series catalog with instant search and a watchlist
 
 ## Profiles
-- [Website](https://sultanov460.github.io/)
+- [Website](https://rafiqsultanov.online/)
 - [LinkedIn](https://www.linkedin.com/in/sultanov460)
 - [GitHub](https://github.com/sultanov460)
